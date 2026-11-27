@@ -242,11 +242,12 @@ def bh(p):
 
 
 def rank_rows(X):
-    return np.argsort(np.argsort(X, axis=-1), axis=-1).astype(float)
+    """zero-based ranks within each row, averaging the positions occupied by ties."""
+    return pd.DataFrame(X).rank(axis=1, method="average").to_numpy() - 1
 
 
 def spearman_rows(X, y):
-    """spearman between each row of X and the vector y (no tie correction; favorabilities rarely tie)."""
+    """spearman between each row of X and the vector y using average ranks."""
     rx, ry = rank_rows(X), rank_rows(y[None])[0]
     rx = rx - rx.mean(-1, keepdims=True)
     ry = ry - ry.mean()
